@@ -12,7 +12,7 @@ import { BienvenidaMarca } from "@/components/app/ui/BienvenidaMarca";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import { actualizarPerfil } from "@/lib/supabase/queries";
 import { leerDiagnostico } from "@/lib/onboarding/storage";
-import { leerOferta } from "@/lib/oferta";
+import { leerOferta, type Oferta } from "@/lib/oferta";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -30,7 +30,7 @@ export default function LoginPage() {
   const [recuperarError, setRecuperarError] = useState<string | null>(null);
   const [recuperarLoading, setRecuperarLoading] = useState(false);
   const [plan, setPlan] = useState<"anual" | "mensual">("mensual");
-  const [oferta, setOferta] = useState<"pagado" | "gratis">("pagado");
+  const [oferta, setOferta] = useState<Oferta>("pagado");
   const [errorPago, setErrorPago] = useState<string | null>(null);
   const [iniciandoPago, setIniciandoPago] = useState(false);
 

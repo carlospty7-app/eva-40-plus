@@ -28,10 +28,12 @@ const construirFaqs = (oferta: Oferta) => [
   {
     q: "¿Cuándo me cobran y cómo cancelo?",
     a:
-      (oferta === "gratis"
-        ? "Tus primeros 7 días no tienen ningún costo. "
-        : "Hoy solo pagas $1 por tus primeros 7 días. ") +
-      "Al día 7 se activa el plan que elegiste ($9.99/mes o $79/año) y ese es el primer cobro; un día antes te avisamos. Puedes cancelar tú misma, cuando quieras, desde Cuenta dentro de la app, y si no te sirve te devolvemos tu pago.",
+      (oferta === "mes"
+        ? "Tu primer mes no tiene ningún costo. "
+        : oferta === "gratis"
+          ? "Tus primeros 7 días no tienen ningún costo. "
+          : "Hoy solo pagas $1 por tus primeros 7 días. ") +
+      "Al terminar tu prueba se activa el plan que elegiste ($9.99/mes o $79/año) y ese es el primer cobro; dos días antes te avisamos por correo. Puedes cancelar tú misma, cuando quieras, desde Cuenta dentro de la app, y si no te sirve te devolvemos tu pago.",
   },
   {
     q: "¿Vale la pena pagar $9.99/mes?",

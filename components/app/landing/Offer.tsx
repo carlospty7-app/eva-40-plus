@@ -61,6 +61,7 @@ export function Offer() {
               <SegunOferta
                 pagado="Tus primeros 7 días por $1, luego $9.99/mes"
                 gratis="7 días gratis, luego $9.99/mes"
+                mes="1 mes gratis, luego $9.99/mes"
               />
             </p>
             <TapLink
@@ -93,6 +94,7 @@ export function Offer() {
                 <SegunOferta
                   pagado="Tus primeros 7 días por $1, luego $79/año"
                   gratis="7 días gratis, luego $79/año"
+                  mes="1 mes gratis, luego $79/año"
                 />
               </p>
               <TapLink

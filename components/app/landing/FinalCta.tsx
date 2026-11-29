@@ -17,6 +17,7 @@ export function FinalCta() {
           <SegunOferta
             pagado="7 días de ruta por $1, luego desde $9.99/mes"
             gratis="7 días de ruta sin costo, luego desde $9.99/mes"
+            mes="1 mes de ruta sin costo, luego desde $9.99/mes"
           />
           . Si no te sirve, te devolvemos tu pago.
         </p>

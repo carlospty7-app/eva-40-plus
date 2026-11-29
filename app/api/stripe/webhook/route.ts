@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { normalizarOferta } from "@/lib/oferta";
 import { crearClienteStripe, planDelPriceId } from "@/lib/stripe/server";
 import { enviarCorreo } from "@/lib/email/resend";
 import {
@@ -110,7 +111,7 @@ async function procesarEvento(stripe: Stripe, event: Stripe.Event) {
         const resultado = await aplicarSuscripcion(subscription);
         const destinatario = session.customer_details?.email ?? (resultado ? await emailDeUsuario(resultado.userId) : null);
         if (destinatario && resultado) {
-          const oferta = subscription.metadata?.oferta === "gratis" ? "gratis" : "pagado";
+          const oferta = normalizarOferta(subscription.metadata?.oferta);
           const { asunto, html } = correoBienvenida(
             resultado.plan,
             oferta,

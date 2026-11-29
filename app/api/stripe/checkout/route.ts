@@ -1,5 +1,6 @@
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { DIAS_PRUEBA, normalizarOferta } from "@/lib/oferta";
 import { crearClienteStripe, priceIdAcceso7Dias, priceIdDelPlan, type PlanEva } from "@/lib/stripe/server";
 import { origenSeguro } from "@/lib/stripe/origen";
 
@@ -12,7 +13,8 @@ type CuerpoCheckout = { plan?: string; oferta?: string };
  * - "pagado" (por defecto): cobra $1 de una vez por los primeros 7 días de acceso (línea de precio
  *   único) y, en paralelo, arranca la suscripción del plan elegido con 7 días de prueba.
  * - "gratis": arranca la MISMA suscripción con 7 días de prueba, pero SIN el cobro de $1 — 7 días
- *   totalmente gratis, sin ningún cargo hasta que Stripe cobre sola el plan completo al día 7. */
+ *   totalmente gratis, sin ningún cargo hasta que Stripe cobre sola el plan completo al día 7.
+ * - "mes": igual que "gratis", pero con 30 días de prueba (acceso de 1 mes sin cobro). */
 export async function POST(req: Request) {
   const supabase = await crearClienteServidor();
   const {
@@ -28,7 +30,8 @@ export async function POST(req: Request) {
   }
 
   const plan: PlanEva = body.plan === "anual" ? "anual" : "mensual";
-  const esOfertaGratis = body.oferta === "gratis";
+  const oferta = normalizarOferta(body.oferta);
+  const sinCobroInicial = oferta !== "pagado";
 
   const origin = origenSeguro(req);
   const stripe = crearClienteStripe();
@@ -62,12 +65,12 @@ export async function POST(req: Request) {
     customer: customerId,
     client_reference_id: user.id,
     line_items: [
-      ...(esOfertaGratis ? [] : [{ price: priceIdAcceso7Dias(), quantity: 1 }]),
+      ...(sinCobroInicial ? [] : [{ price: priceIdAcceso7Dias(), quantity: 1 }]),
       { price: priceIdDelPlan(plan), quantity: 1 },
     ],
     subscription_data: {
-      trial_period_days: 7,
-      metadata: { user_id: user.id, plan, oferta: esOfertaGratis ? "gratis" : "pagado" },
+      trial_period_days: DIAS_PRUEBA[oferta],
+      metadata: { user_id: user.id, plan, oferta },
     },
     metadata: { user_id: user.id, plan },
     success_url: `${origin}/activando`,

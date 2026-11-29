@@ -240,7 +240,7 @@ export default function CuentaPage() {
             </div>
             {estado.perfil.trialActivo && (
               <p className="mt-2 text-[14px] text-txt-secondary">
-                Estás en tus primeros 7 días. Tu plan completo se cobra el{" "}
+                Estás en tu período de prueba. Tu plan completo se cobra el{" "}
                 <span className="font-medium text-txt-primary">
                   {formatoCorto(new Date(estado.perfil.fechaCobro))}
                 </span>{" "}

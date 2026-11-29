@@ -10,7 +10,7 @@ import { BotanicalGlow } from "@/components/app/ui/BotanicalGlow";
 import { Logo } from "@/components/app/ui/Logo";
 import { leerDiagnostico, type DiagnosticoGuardado } from "@/lib/onboarding/storage";
 import { crearClienteNavegador } from "@/lib/supabase/client";
-import { leerOferta, type Oferta } from "@/lib/oferta";
+import { DIAS_PRUEBA, leerOferta, type Oferta } from "@/lib/oferta";
 
 const FALLBACK: DiagnosticoGuardado = {
   score: 72,
@@ -69,7 +69,9 @@ export default function PaywallPage() {
   // /paywall?oferta=gratis para la variante de 7 días totalmente gratis, sin tocar el resto de
   // la página ni crear una pantalla duplicada.
   const [oferta, setOferta] = useState<Oferta>("pagado");
-  const esGratis = oferta === "gratis";
+  const esGratis = oferta !== "pagado";
+  const diasPrueba = DIAS_PRUEBA[oferta];
+  const textoPrueba = oferta === "mes" ? "1 mes" : "7 días";
 
   useEffect(() => {
     const saved = leerDiagnostico();
@@ -118,7 +120,7 @@ export default function PaywallPage() {
     router.push(`/login?plan=${plan}&oferta=${oferta}`);
   }
 
-  const textoCtaPrincipal = esGratis ? "Activar 7 días gratis" : "Empezar por $1";
+  const textoCtaPrincipal = esGratis ? `Activar ${textoPrueba} gratis` : "Empezar por $1";
 
   const precio = plan === "anual" ? "$79/año" : "$9.99/mes";
 
@@ -252,7 +254,7 @@ export default function PaywallPage() {
       <p className="relative mt-6 text-center text-[12.5px] text-txt-secondary">
         {esGratis ? (
           <>
-            <span className="font-semibold text-txt-primary">7 días completamente gratis</span> —
+            <span className="font-semibold text-txt-primary">{textoPrueba} completamente gratis</span> —
             no se te cobra nada hasta que termine tu prueba.
           </>
         ) : (
@@ -270,7 +272,7 @@ export default function PaywallPage() {
         className="relative mt-6 rounded-xl bg-surface-tertiary/60 p-4"
       >
         <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-txt-tertiary">
-          Así funciona tu acceso de 7 días
+          Así funciona tu acceso de {textoPrueba}
         </p>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
@@ -289,9 +291,9 @@ export default function PaywallPage() {
               <BellRing className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-[13px] font-semibold text-txt-primary">Día 6 ({fechaEnDias(6)})</p>
+              <p className="text-[13px] font-semibold text-txt-primary">Día {diasPrueba - 2} ({fechaEnDias(diasPrueba - 2)})</p>
               <p className="text-[12px] text-txt-tertiary">
-                Te avisamos que mañana se activa tu plan — todavía puedes cancelar antes
+                Te avisamos por correo que en 2 días se activa tu plan — todavía puedes cancelar antes
               </p>
             </div>
           </div>
@@ -300,7 +302,7 @@ export default function PaywallPage() {
               <CreditCard className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-[13px] font-semibold text-txt-primary">Día 7 ({fechaEnDias(7)})</p>
+              <p className="text-[13px] font-semibold text-txt-primary">Día {diasPrueba} ({fechaEnDias(diasPrueba)})</p>
               <p className="text-[12px] text-txt-tertiary">
                 Se activa tu plan ({precio}), solo si no cancelaste antes
               </p>
@@ -314,7 +316,7 @@ export default function PaywallPage() {
           {isPending ? "Un momento…" : textoCtaPrincipal}
         </TapButton>
         <p className="mt-3 text-center text-[12px] text-txt-tertiary">
-          Cancela cuando quieras, sin llamadas · Tu plan se activa el {fechaEnDias(7)}
+          Cancela cuando quieras, sin llamadas · Tu plan se activa el {fechaEnDias(diasPrueba)}
         </p>
       </div>
 
@@ -343,7 +345,7 @@ export default function PaywallPage() {
         <div className="mx-auto flex max-w-[420px] items-center gap-3">
           <div className="shrink-0">
             <p className="font-display text-[16px] leading-none text-txt-primary">{precio}</p>
-            <p className="text-[12px] text-txt-tertiary">{esGratis ? "7 días gratis" : "Empieza por $1"}</p>
+            <p className="text-[12px] text-txt-tertiary">{esGratis ? `${textoPrueba} gratis` : "Empieza por $1"}</p>
           </div>
           <button
             type="button"
