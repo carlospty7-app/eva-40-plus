@@ -63,8 +63,8 @@ export function correoBienvenida(
     ? fechaCobro.toLocaleDateString("es", { day: "numeric", month: "long", timeZone: "UTC" })
     : null;
   const cuandoSeCobra = fecha
-    ? "El " + fecha + " se activa tu plan " + planTexto + " y ese será tu primer cobro; un día antes te avisamos."
-    : "Al terminar tus 7 días se activa tu plan " + planTexto + " y ese será tu primer cobro; un día antes te avisamos.";
+    ? "El " + fecha + " se activa tu plan " + planTexto + " y ese será tu primer cobro; dos días antes te avisamos por correo."
+    : "Al terminar tus 7 días se activa tu plan " + planTexto + " y ese será tu primer cobro; dos días antes te avisamos por correo.";
   const asunto =
     variante === "A" ? "Tu acceso a EVA 40+ ya está activo 🌿" : "Listo — tu ruta ya te está esperando";
   const preheader = esGratis
@@ -158,6 +158,38 @@ export function correoReembolso() {
     ) +
     parrafo(
       "Gracias por darle una oportunidad a EVA 40+. Si algún día quieres volver a intentarlo, la puerta sigue abierta.",
+    );
+  return { asunto, html: envoltura(preheader, cuerpo) };
+}
+
+// A2 — Aviso antes del primer cobro (fin de la prueba). Dice monto exacto, fecha y cómo cancelar.
+export function correoAvisoCobro(plan: string, fechaCobroIso: string) {
+  const precio = plan === "anual" ? "$79" : "$9.99";
+  const periodo = plan === "anual" ? "al año" : "al mes";
+  const fecha = new Date(fechaCobroIso + "T12:00:00Z").toLocaleDateString("es", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const asunto = `Tu plan de EVA 40+ se activa el ${fecha}`;
+  const preheader = `Ese día se hace tu primer cobro de ${precio}. Si prefieres no seguir, puedes cancelar antes.`;
+  const cuerpo =
+    titulo("Tu prueba está por terminar") +
+    parrafo(
+      `Te escribimos con tiempo, como te prometimos: el <strong>${fecha}</strong> terminan tus días de prueba y se activa tu plan ${plan}. Ese día se hace tu primer cobro de <strong>${precio}</strong> ${periodo} a la tarjeta que registraste.`,
+    ) +
+    parrafo(
+      "Si EVA te está ayudando a entender tu cuerpo, no tienes que hacer nada: tu ruta sigue sin interrupciones.",
+    ) +
+    parrafo(
+      "Si prefieres no continuar, cancela antes de esa fecha desde Cuenta, dentro de la app. Toma un minuto y no se te cobra nada más.",
+    ) +
+    `<div style="text-align:center;margin:24px 0 8px;">${boton("Ver mi plan o cancelar", "https://eva40.app/app/cuenta")}</div>` +
+    parrafo(
+      "<span style='color:" +
+        TEXTO_SUAVE +
+        ";font-size:13px;'>¿Alguna duda con el cobro? Escríbenos a hola@eva40.app y te ayudamos.</span>",
     );
   return { asunto, html: envoltura(preheader, cuerpo) };
 }
