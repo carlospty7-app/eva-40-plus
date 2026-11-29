@@ -11,6 +11,8 @@ export type UsuarioAdmin = {
   createdAt: string;
   ultimoCheckin: string | null;
   activo: boolean;
+  /** Tiene una suscripción de Stripe (pagó o registró tarjeta alguna vez). */
+  tieneSuscripcion: boolean;
 };
 
 export type ErrorReciente = {
@@ -144,7 +146,7 @@ export async function obtenerDatosPanelAdmin(): Promise<PanelAdminData> {
     await Promise.all([
       supabase
         .from("profiles")
-        .select("id, nombre, email, plan, trial_activo, fecha_cobro, racha_dias, created_at, activo, desactivado_en")
+        .select("id, nombre, email, plan, trial_activo, fecha_cobro, racha_dias, created_at, activo, desactivado_en, stripe_subscription_id")
         .order("created_at", { ascending: false }),
       supabase.from("checkins_diarios").select("user_id, fecha").order("fecha", { ascending: false }),
       supabase
@@ -178,6 +180,7 @@ export async function obtenerDatosPanelAdmin(): Promise<PanelAdminData> {
     createdAt: p.created_at,
     ultimoCheckin: ultimoCheckinPorUsuario.get(p.id) ?? null,
     activo: p.activo,
+    tieneSuscripcion: !!p.stripe_subscription_id,
   }));
 
   const hoy = new Date().toISOString().slice(0, 10);

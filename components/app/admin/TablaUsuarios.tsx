@@ -53,14 +53,56 @@ function InterruptorActivo({ userId, activo }: { userId: string; activo: boolean
   );
 }
 
+type FiltroEstado = "todas" | "activas" | "pagando" | "prueba" | "canceladas" | "sinPagar";
+type FiltroPlan = "todos" | "mensual" | "anual";
+
+/** Cada usuaria cae en un estado según su acceso y su suscripción de Stripe. */
+const ESTADOS: { id: FiltroEstado; label: string; cumple: (u: UsuarioAdmin) => boolean }[] = [
+  { id: "todas", label: "Todas", cumple: () => true },
+  { id: "activas", label: "Activas", cumple: (u) => u.activo },
+  { id: "pagando", label: "Pagando", cumple: (u) => u.activo && !u.trialActivo && u.tieneSuscripcion },
+  { id: "prueba", label: "En prueba", cumple: (u) => u.activo && u.trialActivo },
+  { id: "canceladas", label: "Canceladas", cumple: (u) => !u.activo && u.tieneSuscripcion },
+  { id: "sinPagar", label: "Registradas sin pagar", cumple: (u) => !u.activo && !u.tieneSuscripcion },
+];
+
+const PLANES: { id: FiltroPlan; label: string }[] = [
+  { id: "todos", label: "Todos los planes" },
+  { id: "mensual", label: "Mensual" },
+  { id: "anual", label: "Anual" },
+];
+
+function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={activo}
+      className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors ${
+        activo
+          ? "border-brand-primary bg-brand-primary text-txt-inverse"
+          : "border-border-default bg-surface-primary text-txt-secondary hover:border-border-strong"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function TablaUsuarios({ usuarios }: { usuarios: UsuarioAdmin[] }) {
   const [busqueda, setBusqueda] = useState("");
+  const [estado, setEstado] = useState<FiltroEstado>("todas");
+  const [plan, setPlan] = useState<FiltroPlan>("todos");
 
+  const q = busqueda.trim().toLowerCase();
+  const cumpleEstado = ESTADOS.find((e) => e.id === estado)!.cumple;
   const filtrados = usuarios.filter((u) => {
-    const q = busqueda.trim().toLowerCase();
+    if (!cumpleEstado(u)) return false;
+    if (plan !== "todos" && u.plan !== plan) return false;
     if (!q) return true;
     return u.nombre.toLowerCase().includes(q) || (u.email ?? "").toLowerCase().includes(q);
   });
+  const hayFiltros = estado !== "todas" || plan !== "todos" || !!q;
 
   return (
     <div>
@@ -76,6 +118,44 @@ export function TablaUsuarios({ usuarios }: { usuarios: UsuarioAdmin[] }) {
         </div>
         <FormularioUsuaria />
       </div>
+
+      {usuarios.length > 0 && (
+        <>
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por estado">
+            {ESTADOS.map((e) => (
+              <Chip key={e.id} activo={estado === e.id} onClick={() => setEstado(e.id)}>
+                {e.label}
+                <span className={estado === e.id ? "opacity-80" : "text-txt-tertiary"}>
+                  {usuarios.filter(e.cumple).length}
+                </span>
+              </Chip>
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por plan">
+            {PLANES.map((p) => (
+              <Chip key={p.id} activo={plan === p.id} onClick={() => setPlan(p.id)}>
+                {p.label}
+              </Chip>
+            ))}
+            <span className="ml-auto text-[12.5px] text-txt-tertiary">
+              {filtrados.length} de {usuarios.length}
+              {hayFiltros && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEstado("todas");
+                    setPlan("todos");
+                    setBusqueda("");
+                  }}
+                  className="ml-2 font-medium text-brand-primary underline-offset-2 hover:underline"
+                >
+                  Quitar filtros
+                </button>
+              )}
+            </span>
+          </div>
+        </>
+      )}
 
       {usuarios.length === 0 ? (
         <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface-secondary/40 px-6 py-10 text-center">
@@ -112,6 +192,11 @@ export function TablaUsuarios({ usuarios }: { usuarios: UsuarioAdmin[] }) {
                         prueba
                       </span>
                     )}
+                    {u.activo && u.tieneSuscripcion && u.fechaCobro && (
+                      <p className="text-[12px] text-txt-tertiary">
+                        {u.trialActivo ? "1er cobro" : "Próximo cobro"} {formatoCorto(new Date(u.fechaCobro + "T12:00:00"))}
+                      </p>
+                    )}
                   </td>
                   <td className="px-3.5 py-2.5 text-txt-secondary">{u.rachaDias} días</td>
                   <td className="px-3.5 py-2.5 text-txt-secondary">
@@ -127,7 +212,7 @@ export function TablaUsuarios({ usuarios }: { usuarios: UsuarioAdmin[] }) {
           </table>
           {filtrados.length === 0 && (
             <p className="px-3.5 py-6 text-center text-[13px] text-txt-tertiary">
-              Ninguna usuaria coincide con &quot;{busqueda}&quot;.
+              Ninguna usuaria coincide con estos filtros.
             </p>
           )}
         </div>
